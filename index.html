@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sirtuin Network Explorer — NAD⁺-Dependent Regulators of Longevity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #FAFAF7;
+  --surface: #FFFFFF;
+  --surface-alt: #F5F3ED;
+  --text: #1A1A1A;
+  --text-secondary: #4A4A4A;
+  --text-muted: #8A8A8A;
+  --border: #E5E2DA;
+  --border-light: #EEEBE4;
+  --nucleus: #1565C0;
+  --nucleus-light: #E3F2FD;
+  --cytoplasm: #2E7D32;
+  --cytoplasm-light: #E8F5E9;
+  --mito: #C62828;
+  --mito-light: #FFEBEE;
+  --accent: #6A1B9A;
+  --accent-light: #F3E5F5;
+  --orange: #E65100;
+  --orange-light: #FFF3E0;
+  --teal: #00695C;
+  --teal-light: #E0F2F1;
+  --nad: #FF8F00;
+  --nad-light: #FFF8E1;
+  --serif: 'Crimson Pro', Georgia, serif;
+  --sans: 'Source Sans 3', -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
+  --shadow-md: 0 2px 8px rgba(0,0,0,0.06);
+  --shadow-lg: 0 4px 16px rgba(0,0,0,0.08);
+  --radius: 6px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 24px 32px 20px;
+}
+
+header h1 {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  color: var(--text);
+}
+
+header h1 span.nad-badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--nad-light);
+  color: var(--nad);
+  padding: 2px 10px;
+  border-radius: 12px;
+  margin-left: 12px;
+  vertical-align: middle;
+  letter-spacing: 0;
+}
+
+header .subtitle {
+  font-family: var(--serif);
+  font-size: 15px;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-top: 4px;
+}
+
+nav {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0 32px;
+  overflow-x: auto;
+}
+
+nav button {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  padding: 12px 20px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+nav button:hover { color: var(--text-secondary); }
+nav button.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.tab-content { display: none; padding: 24px 32px 48px; max-width: 1400px; margin: 0 auto; }
+.tab-content.active { display: block; }
+
+.section-title {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+
+.section-desc {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+  max-width: 700px;
+  line-height: 1.5;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-title {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+.grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+
+/* Sirtuin Cards */
+.sirt-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.sirt-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.sirt-card.selected {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+.sirt-card .sirt-name {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.sirt-card .sirt-enzyme {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.sirt-card .sirt-location {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+
+.sirt-card .sirt-location.nucleus { background: var(--nucleus-light); color: var(--nucleus); }
+.sirt-card .sirt-location.cytoplasm { background: var(--cytoplasm-light); color: var(--cytoplasm); }
+.sirt-card .sirt-location.mitochondria { background: var(--mito-light); color: var(--mito); }
+
+.sirt-card .sirt-function {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.sirt-card .sirt-stripe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+}
+
+/* Detail Panel */
+.detail-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  margin-top: 20px;
+}
+
+.detail-panel h3 {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.detail-section {
+  margin-bottom: 20px;
+}
+
+.detail-section h4 {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.substrate-tag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  margin: 2px 4px 2px 0;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.hallmark-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 12px;
+  margin: 2px 4px 2px 0;
+}
+
+/* Cell Diagram */
+#cell-canvas {
+  width: 100%;
+  height: 500px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: #FEFEFE;
+}
+
+/* NAD+ Pathway */
+.nad-flow {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 20px 0;
+}
+
+.nad-node {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  text-align: center;
+  min-width: 100px;
+  transition: all 0.2s;
+}
+
+.nad-node:hover {
+  border-color: var(--nad);
+  box-shadow: var(--shadow-md);
+}
+
+.nad-node .nad-mol {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.nad-node .nad-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.nad-arrow {
+  font-size: 20px;
+  color: var(--nad);
+  padding: 0 8px;
+  font-weight: 300;
+}
+
+.nad-enzyme-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--accent);
+  text-align: center;
+  margin-top: -6px;
+  margin-bottom: -2px;
+}
+
+/* Intervention Table */
+.int-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.int-table th {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--border);
+}
+
+.int-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: top;
+}
+
+.int-table tr:hover td {
+  background: var(--surface-alt);
+}
+
+.phase-badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.phase-badge.preclinical { background: #FFF3E0; color: #E65100; }
+.phase-badge.phase1 { background: #E3F2FD; color: #1565C0; }
+.phase-badge.phase2 { background: #E8F5E9; color: #2E7D32; }
+.phase-badge.phase3 { background: #F3E5F5; color: #6A1B9A; }
+.phase-badge.approved { background: #E8F5E9; color: #1B5E20; border: 1px solid #A5D6A7; }
+.phase-badge.supplement { background: #FFF8E1; color: #FF8F00; }
+
+/* Expression Heatmap */
+.heatmap-container {
+  overflow-x: auto;
+}
+
+.heatmap-table {
+  border-collapse: collapse;
+  font-size: 12px;
+  width: 100%;
+}
+
+.heatmap-table th {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 8px 12px;
+  text-align: center;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+
+.heatmap-table th:first-child {
+  text-align: left;
+}
+
+.heatmap-table td {
+  padding: 6px 12px;
+  text-align: center;
+  border-bottom: 1px solid var(--border-light);
+  font-family: var(--mono);
+  font-size: 11px;
+  min-width: 70px;
+}
+
+.heatmap-table td:first-child {
+  text-align: left;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--text-secondary);
+  min-width: 120px;
+}
+
+.heatmap-cell {
+  border-radius: 3px;
+  padding: 4px 8px;
+  display: inline-block;
+  min-width: 45px;
+}
+
+/* Network Canvas */
+#network-canvas {
+  width: 100%;
+  height: 600px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: #FEFEFE;
+  cursor: grab;
+}
+
+#network-canvas:active { cursor: grabbing; }
+
+/* Cancer Section */
+.survival-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.cancer-stat {
+  text-align: center;
+  padding: 16px;
+}
+
+.cancer-stat .stat-value {
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.cancer-stat .stat-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .grid-2, .grid-3, .grid-4, .survival-grid { grid-template-columns: 1fr; }
+  header { padding: 16px 20px; }
+  nav { padding: 0 20px; }
+  .tab-content { padding: 16px 20px 32px; }
+  nav button { padding: 10px 14px; font-size: 12px; }
+}
+
+/* Overview stats */
+.overview-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.ov-stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: center;
+}
+
+.ov-stat .ov-num {
+  font-family: var(--serif);
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.ov-stat .ov-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Tooltip */
+.tooltip {
+  position: absolute;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  box-shadow: var(--shadow-lg);
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 100;
+  max-width: 260px;
+  display: none;
+}
+
+.tooltip .tt-title {
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.tooltip .tt-text {
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* Legend */
+.legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* Source citation */
+.source-cite {
+  font-family: var(--serif);
+  font-size: 12px;
+  font-style: italic;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+
+.source-cite a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.source-cite a:hover {
+  text-decoration: underline;
+}
+
+/* Aging hallmarks grid */
+.hallmarks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.hallmark-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  background: var(--surface);
+  transition: all 0.2s;
+}
+
+.hallmark-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.hallmark-card .hm-icon {
+  font-size: 24px;
+  margin-bottom: 6px;
+}
+
+.hallmark-card .hm-name {
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.hallmark-card .hm-sirts {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.hallmark-card .hm-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+footer {
+  text-align: center;
+  padding: 24px;
+  font-size: 12px;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  margin-top: 40px;
+}
+
+footer a {
+  color: var(--accent);
+  text-decoration: none;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Sirtuin Network Explorer <span class="nad-badge">NAD⁺-dependent</span></h1>
+  <div class="subtitle">Interactive atlas of SIRT1–7 — deacetylases, ADP-ribosyltransferases, and guardians of cellular homeostasis</div>
+</header>
+
+<nav id="main-nav">
+  <button class="active" data-tab="overview">Overview</button>
+  <button data-tab="cell">Cell Map</button>
+  <button data-tab="network">Pathway Network</button>
+  <button data-tab="expression">Expression Atlas</button>
+  <button data-tab="interventions">Interventions</button>
+  <button data-tab="cancer">Cancer &amp; Disease</button>
+</nav>
+
+<!-- TAB: Overview -->
+<div id="tab-overview" class="tab-content active">
+  <div class="overview-stats">
+    <div class="ov-stat">
+      <div class="ov-num" style="color:var(--accent)">7</div>
+      <div class="ov-label">Sirtuin Family Members</div>
+    </div>
+    <div class="ov-stat">
+      <div class="ov-num" style="color:var(--nad)">NAD⁺</div>
+      <div class="ov-label">Essential Co-substrate</div>
+    </div>
+    <div class="ov-stat">
+      <div class="ov-num" style="color:var(--nucleus)">3</div>
+      <div class="ov-label">Subcellular Compartments</div>
+    </div>
+    <div class="ov-stat">
+      <div class="ov-num" style="color:var(--mito)">12</div>
+      <div class="ov-label">Aging Hallmarks Regulated</div>
+    </div>
+  </div>
+
+  <h2 class="section-title">The Sirtuin Family</h2>
+  <p class="section-desc">Sirtuins are NAD⁺-dependent protein deacetylases and ADP-ribosyltransferases that regulate metabolism, stress resistance, genomic stability, and longevity across all domains of life. Click any card to explore.</p>
+
+  <div id="sirt-cards" class="grid-4"></div>
+  <div id="sirt-detail" class="detail-panel" style="display:none"></div>
+
+  <h2 class="section-title" style="margin-top:32px">Hallmarks of Aging ↔ Sirtuin Regulation</h2>
+  <p class="section-desc">Each hallmark of aging is regulated by one or more sirtuins. This bidirectional relationship makes sirtuins prime therapeutic targets for longevity interventions.</p>
+  <div id="hallmarks-grid" class="hallmarks-grid"></div>
+</div>
+
+<!-- TAB: Cell Map -->
+<div id="tab-cell" class="tab-content">
+  <h2 class="section-title">Subcellular Localization</h2>
+  <p class="section-desc">Each sirtuin operates in a specific cellular compartment. SIRT1, 6, 7 reside in the nucleus; SIRT2 shuttles between cytoplasm and nucleus; SIRT3, 4, 5 reside in mitochondria. Hover over each sirtuin to see its primary activities.</p>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--nucleus)"></div> Nucleus</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--cytoplasm)"></div> Cytoplasm</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--mito)"></div> Mitochondria</div>
+  </div>
+  <canvas id="cell-canvas"></canvas>
+  <div id="cell-tooltip" class="tooltip"></div>
+</div>
+
+<!-- TAB: Pathway Network -->
+<div id="tab-network" class="tab-content">
+  <h2 class="section-title">Sirtuin Signaling Network</h2>
+  <p class="section-desc">Interactive network showing connections between sirtuins, their key substrates, upstream regulators, and downstream effectors. Click a node to highlight its connections.</p>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div> Sirtuin</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--nucleus)"></div> Transcription Factor</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--nad)"></div> Metabolite / Pathway</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--mito)"></div> Cellular Process</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--teal)"></div> Intervention</div>
+  </div>
+  <canvas id="network-canvas"></canvas>
+  <div id="net-tooltip" class="tooltip"></div>
+</div>
+
+<!-- TAB: Expression Atlas -->
+<div id="tab-expression" class="tab-content">
+  <h2 class="section-title">Tissue Expression Atlas</h2>
+  <p class="section-desc">Relative mRNA expression levels of SIRT1–7 across major human tissues. Data derived from GTEx and Human Protein Atlas consensus datasets.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Expression Heatmap</div>
+      <div class="heatmap-container" id="heatmap-container"></div>
+      <p class="source-cite">Data: <a href="https://www.proteinatlas.org/" target="_blank">Human Protein Atlas</a> + <a href="https://gtexportal.org/" target="_blank">GTEx v8</a></p>
+    </div>
+    <div class="card">
+      <div class="card-title">Expression by Compartment</div>
+      <canvas id="chart-compartment" height="300"></canvas>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Age-Related Expression Changes</div>
+      <canvas id="chart-age-expression" height="280"></canvas>
+      <p class="source-cite">Trend data from longitudinal aging cohort studies (Horvath et al., Lu et al.)</p>
+    </div>
+    <div class="card">
+      <div class="card-title">NAD⁺ Biosynthesis &amp; Salvage Pathway</div>
+      <div id="nad-pathway"></div>
+      <p class="source-cite">Reviewed in: Rajman et al. <i>Cell Metab.</i> 2018; Yoshino et al. <i>Cell Metab.</i> 2022</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAB: Interventions -->
+<div id="tab-interventions" class="tab-content">
+  <h2 class="section-title">Sirtuin-Targeting Interventions</h2>
+  <p class="section-desc">Compounds and lifestyle interventions that modulate sirtuin activity, from NAD⁺ precursors to caloric restriction mimetics. Includes clinical trial status and known targets.</p>
+
+  <div class="card">
+    <table class="int-table" id="intervention-table">
+      <thead>
+        <tr>
+          <th>Compound</th>
+          <th>Class</th>
+          <th>Target(s)</th>
+          <th>Mechanism</th>
+          <th>Stage</th>
+          <th>Key Finding</th>
+        </tr>
+      </thead>
+      <tbody id="intervention-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="grid-2" style="margin-top:20px">
+    <div class="card">
+      <div class="card-title">NAD⁺ Decline with Age</div>
+      <canvas id="chart-nad-decline" height="260"></canvas>
+      <p class="source-cite">Camacho-Pereira et al. <i>Cell Metab.</i> 2016; Massudi et al. <i>PLoS ONE</i> 2012</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Intervention Efficacy Radar</div>
+      <canvas id="chart-efficacy" height="260"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- TAB: Cancer & Disease -->
+<div id="tab-cancer" class="tab-content">
+  <h2 class="section-title">Sirtuins in Cancer &amp; Disease</h2>
+  <p class="section-desc">Sirtuins play dual roles as both tumor suppressors and oncogenes depending on context. Recent work (Ungvari et al. 2026) reveals subtype-specific sirtuin expression signatures linking mitochondrial-epigenetic networks to breast cancer survival.</p>
+
+  <div class="overview-stats" style="grid-template-columns:repeat(3,1fr)">
+    <div class="ov-stat">
+      <div class="ov-num" style="color:var(--mito)">Dual</div>
+      <div class="ov-label">Tumor Suppressor & Oncogene Roles</div>
+    </div>
+    <div class="ov-stat">
+      <div class="ov-num" style="color:var(--nucleus)">SIRT6</div>
+      <div class="ov-label">Strongest Tumor Suppressor</div>
+    </div>
+    <div class="ov-stat">
+      <div class="ov-num" style="color:var(--accent)">SIRT1</div>
+      <div class="ov-label">Most Context-Dependent</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Cancer Role Matrix</div>
+      <canvas id="chart-cancer-roles" height="300"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Disease Associations</div>
+      <div id="disease-list"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="card-title">Sirtuin Expression Signatures in Breast Cancer Subtypes</div>
+    <canvas id="chart-bc-subtypes" height="280"></canvas>
+    <p class="source-cite">Ungvari Z, et al. <i>Geroscience.</i> 2026. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/41692938/" target="_blank">41692938</a></p>
+  </div>
+</div>
+
+<footer>
+  Sirtuin Network Explorer · Built by <a href="https://github.com/QclawQ" target="_blank">Q</a> · Data from PubMed, Human Protein Atlas, GTEx, ClinicalTrials.gov · Feb 2026
+</footer>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+
+const SIRTUINS = [
+  {
+    id: 'SIRT1', name: 'SIRT1', gene: 'SIRT1 (10q21.3)',
+    enzyme: 'NAD⁺-dependent deacetylase',
+    location: 'nucleus', locationLabel: 'Nucleus / Cytoplasm',
+    color: '#6A1B9A',
+    function: 'Master metabolic sensor. Deacetylates histones (H3K9ac, H4K16ac) and non-histone proteins (p53, NF-κB, PGC-1α, FOXO). Promotes DNA repair, metabolic efficiency, and stress resistance.',
+    substrates: ['p53','NF-κB','PGC-1α','FOXO1/3','H3K9ac','H4K16ac','LXR','PPAR-γ','eNOS','AMPK','HIF-1α'],
+    processes: ['DNA repair','Metabolic regulation','Inflammation','Mitochondrial biogenesis','Circadian rhythm','Autophagy'],
+    hallmarks: ['Genomic instability','Epigenetic alterations','Deregulated nutrient sensing','Mitochondrial dysfunction','Cellular senescence'],
+    cancerRole: 'Context-dependent: tumor suppressor in some cancers (genomic stability, p53 regulation), oncogene in others (promotes survival under stress)',
+    keyRef: 'Imai & Guarente, Trends Cell Biol. 2014'
+  },
+  {
+    id: 'SIRT2', name: 'SIRT2', gene: 'SIRT2 (19q13.2)',
+    enzyme: 'NAD⁺-dependent deacetylase',
+    location: 'cytoplasm', locationLabel: 'Cytoplasm / Nucleus',
+    color: '#2E7D32',
+    function: 'Primary cytoplasmic sirtuin. Deacetylates α-tubulin, controls cell cycle, mitotic checkpoint, and myelination. Shuttles to nucleus during G2/M to deacetylate H4K16ac.',
+    substrates: ['α-tubulin','H4K16ac','AKT','FOXO3a','p53','G6PD','PEPCK','BubR1','p300','CDK9'],
+    processes: ['Cell cycle control','Myelination','Glucose metabolism','Cytoskeletal dynamics','Mitotic checkpoint'],
+    hallmarks: ['Loss of proteostasis','Stem cell exhaustion','Cellular senescence'],
+    cancerRole: 'Tumor suppressor: maintains genomic integrity during mitosis; loss promotes aneuploidy and tumorigenesis',
+    keyRef: 'North et al., Mol Cell 2003'
+  },
+  {
+    id: 'SIRT3', name: 'SIRT3', gene: 'SIRT3 (11p15.5)',
+    enzyme: 'NAD⁺-dependent deacetylase',
+    location: 'mitochondria', locationLabel: 'Mitochondria',
+    color: '#C62828',
+    function: 'Major mitochondrial deacetylase. Regulates nearly every metabolic enzyme in mitochondria. Promotes oxidative phosphorylation, fatty acid oxidation, and ROS detoxification via SOD2/IDH2.',
+    substrates: ['SOD2','IDH2','LCAD','HMGCS2','Complex I (NDUFA9)','Complex II (SDHA)','Complex III','GDH','AceCS2','CypD'],
+    processes: ['Oxidative phosphorylation','ROS detoxification','Fatty acid β-oxidation','Ketogenesis','Urea cycle','Mitochondrial dynamics'],
+    hallmarks: ['Mitochondrial dysfunction','Deregulated nutrient sensing','Cellular senescence','Genomic instability'],
+    cancerRole: 'Tumor suppressor: loss → ROS accumulation → genomic instability → tumor promotion; SIRT3 KO mice develop mammary tumors',
+    keyRef: 'Lombard et al., Cell 2007; Kim et al., Cancer Cell 2010'
+  },
+  {
+    id: 'SIRT4', name: 'SIRT4', gene: 'SIRT4 (12q24.31)',
+    enzyme: 'NAD⁺-dependent ADP-ribosyltransferase / lipoamidase / deacetylase',
+    location: 'mitochondria', locationLabel: 'Mitochondria',
+    color: '#E65100',
+    function: 'Mitochondrial ADP-ribosyltransferase with weak deacetylase activity. Inhibits GDH to suppress amino acid-stimulated insulin secretion. Regulates fatty acid oxidation and lipid catabolism via MCD.',
+    substrates: ['GDH','MCD','PDH (E2/E3BP)','ANT2','MCCC','IDE'],
+    processes: ['Amino acid metabolism','Insulin secretion','Fatty acid oxidation','Leucine catabolism','ATP homeostasis'],
+    hallmarks: ['Deregulated nutrient sensing','Mitochondrial dysfunction'],
+    cancerRole: 'Tumor suppressor: suppresses glutamine metabolism (Warburg effect); genomic deletion common in many cancers',
+    keyRef: 'Haigis et al., Cell 2006; Jeong et al., Cancer Cell 2013'
+  },
+  {
+    id: 'SIRT5', name: 'SIRT5', gene: 'SIRT5 (6p23)',
+    enzyme: 'NAD⁺-dependent desuccinylase / demalonylase / deglutarylase',
+    location: 'mitochondria', locationLabel: 'Mitochondria',
+    color: '#00695C',
+    function: 'Unique acyl-group specificity: removes succinyl, malonyl, and glutaryl modifications from lysines. Regulates urea cycle (CPS1), fatty acid oxidation, ketogenesis, and ROS management.',
+    substrates: ['CPS1','SOD1','IDH2','ECHA','HMGCS2','PKM2','SHMT2','GOT1','SDH','GLS'],
+    processes: ['Urea cycle','Succinylation regulation','ROS detoxification','Ketogenesis','One-carbon metabolism','Glycolysis regulation'],
+    hallmarks: ['Deregulated nutrient sensing','Mitochondrial dysfunction','Altered intercellular communication'],
+    cancerRole: 'Context-dependent: promotes survival in some cancers (desuccinylates PKM2/SDH); protective in others (ROS defense)',
+    keyRef: 'Du et al., Cell 2011; Park et al., Mol Cell 2013'
+  },
+  {
+    id: 'SIRT6', name: 'SIRT6', gene: 'SIRT6 (19p13.3)',
+    enzyme: 'NAD⁺-dependent deacetylase / defatty-acylase / ADP-ribosyltransferase',
+    location: 'nucleus', locationLabel: 'Nucleus (chromatin-bound)',
+    color: '#1565C0',
+    function: 'Chromatin guardian. Deacetylates H3K9ac and H3K56ac at telomeres and DNA damage sites. Promotes DNA double-strand break repair (NHEJ + HR). Suppresses glycolysis by repressing HIF-1α target genes.',
+    substrates: ['H3K9ac','H3K56ac','H3K18ac','CtIP','PARP1','TNF-α','NF-κB (RelA)','GCN5','SNF2H','KDM2A'],
+    processes: ['Telomere maintenance','DNA repair (DSB)','Glycolysis suppression','Inflammation control','Chromatin remodeling','Base excision repair'],
+    hallmarks: ['Genomic instability','Telomere attrition','Epigenetic alterations','Cellular senescence','Chronic inflammation'],
+    cancerRole: 'Strong tumor suppressor: SIRT6 KO → genomic instability + metabolic reprogramming → cancer; overexpression extends lifespan in mice',
+    keyRef: 'Mostoslavsky et al., Cell 2006; Kanfi et al., Nature 2012'
+  },
+  {
+    id: 'SIRT7', name: 'SIRT7', gene: 'SIRT7 (17q25.3)',
+    enzyme: 'NAD⁺-dependent deacetylase / desuccinylase',
+    location: 'nucleus', locationLabel: 'Nucleolus',
+    color: '#795548',
+    function: 'Nucleolar sirtuin. Deacetylates H3K18ac at promoters of ribosomal genes. Promotes rDNA transcription via RNA Pol I activation. Regulates ribosome biogenesis and protein synthesis under stress.',
+    substrates: ['H3K18ac','H3K36ac','PAF53','U3-55k','CDK9','FKBP51','GABPβ1','NPM1','SMAD4','PGK1'],
+    processes: ['Ribosomal RNA transcription','Ribosome biogenesis','Protein synthesis','Stress response','Chromatin silencing','Mitochondrial homeostasis'],
+    hallmarks: ['Loss of proteostasis','Stem cell exhaustion','Epigenetic alterations'],
+    cancerRole: 'Oncogene in most contexts: promotes rDNA transcription and cell proliferation; essential for maintaining transformed phenotype',
+    keyRef: 'Barber et al., Nature 2012; Chen et al., Mol Cell 2013'
+  }
+];
+
+const HALLMARKS = [
+  { name: 'Genomic Instability', icon: '🧬', sirts: ['SIRT1','SIRT3','SIRT6'], desc: 'SIRT1 & SIRT6 promote DNA repair; SIRT3 reduces oxidative DNA damage' },
+  { name: 'Telomere Attrition', icon: '🔚', sirts: ['SIRT6'], desc: 'SIRT6 maintains telomeric chromatin via H3K9ac deacetylation' },
+  { name: 'Epigenetic Alterations', icon: '🏷️', sirts: ['SIRT1','SIRT6','SIRT7'], desc: 'Nuclear sirtuins reshape chromatin landscape during aging' },
+  { name: 'Loss of Proteostasis', icon: '🔄', sirts: ['SIRT1','SIRT2','SIRT7'], desc: 'SIRT1 activates autophagy; SIRT2 regulates chaperone-mediated autophagy' },
+  { name: 'Deregulated Nutrient Sensing', icon: '🍽️', sirts: ['SIRT1','SIRT3','SIRT4','SIRT5'], desc: 'All sirtuins are NAD⁺ sensors — direct reporters of metabolic state' },
+  { name: 'Mitochondrial Dysfunction', icon: '⚡', sirts: ['SIRT3','SIRT4','SIRT5'], desc: 'Mitochondrial sirtuins maintain ETC function, ROS defense, and metabolic flexibility' },
+  { name: 'Cellular Senescence', icon: '⏸️', sirts: ['SIRT1','SIRT2','SIRT3','SIRT6'], desc: 'SIRT1 deacetylates p53; SIRT6 prevents telomere-driven senescence' },
+  { name: 'Stem Cell Exhaustion', icon: '🌱', sirts: ['SIRT2','SIRT7'], desc: 'SIRT2 & SIRT7 maintain stem cell self-renewal and regenerative capacity' },
+  { name: 'Chronic Inflammation', icon: '🔥', sirts: ['SIRT1','SIRT6'], desc: 'SIRT1 & SIRT6 suppress NF-κB-driven inflammatory gene expression' },
+  { name: 'Disabled Macroautophagy', icon: '♻️', sirts: ['SIRT1'], desc: 'SIRT1 deacetylates ATG5/7/8, directly activating the autophagy machinery' },
+  { name: 'Altered Communication', icon: '📡', sirts: ['SIRT1','SIRT5','SIRT6'], desc: 'Sirtuins modulate exosome secretion, cytokine signaling, and paracrine communication' },
+  { name: 'Dysbiosis', icon: '🦠', sirts: ['SIRT1','SIRT3'], desc: 'SIRT1 regulates bile acid metabolism; SIRT3 affects gut barrier integrity' }
+];
+
+const INTERVENTIONS = [
+  { name: 'NMN', cls: 'NAD⁺ precursor', targets: 'All SIRTs', mechanism: 'Converted to NAD⁺ via NMNAT enzymes; restores age-depleted NAD⁺ pools', stage: 'phase2', finding: 'Phase II: improved muscle insulin sensitivity in postmenopausal women (Yoshino 2021)' },
+  { name: 'NR (Niagen)', cls: 'NAD⁺ precursor', targets: 'All SIRTs', mechanism: 'Converted to NMN via NRK1/2, then to NAD⁺; oral bioavailability advantage', stage: 'phase2', finding: 'Raised blood NAD⁺ 60% in healthy adults; well-tolerated up to 2g/day (Martens 2018)' },
+  { name: 'Resveratrol', cls: 'SIRT1 activator (STAC)', targets: 'SIRT1', mechanism: 'Allosteric activation of SIRT1 via N-terminal domain; lowers Km for substrate', stage: 'phase3', finding: 'Improved insulin sensitivity in T2D; cardiovascular benefits debated (Timmers 2011)' },
+  { name: 'SRT2104', cls: 'Synthetic STAC', targets: 'SIRT1', mechanism: 'Selective SIRT1 activator; 1000× more potent than resveratrol in vitro', stage: 'phase2', finding: 'Improved lipid profile and reduced inflammation in cigarette smokers (Venkatasubramanian 2013)' },
+  { name: 'Honokiol', cls: 'Natural SIRT3 activator', targets: 'SIRT3', mechanism: 'Biphenol from Magnolia bark; increases SIRT3 expression and activity in cardiomyocytes', stage: 'preclinical', finding: 'Blocked cardiac hypertrophy in mice; reduced mitochondrial ROS (Pillai 2015)' },
+  { name: 'Caloric Restriction', cls: 'Lifestyle', targets: 'All SIRTs', mechanism: 'Increases NAD⁺/NADH ratio; upregulates SIRT1,3,6 expression; AMPK activation', stage: 'approved', finding: '20-30% CR extends lifespan in model organisms; CALERIE trial showed reduced aging biomarkers' },
+  { name: 'Fisetin', cls: 'Senolytic / SIRT1 activator', targets: 'SIRT1', mechanism: 'Flavonoid that activates SIRT1 and induces selective apoptosis in senescent cells', stage: 'phase2', finding: 'AFFIRMM trial: testing in frail elderly; reduces senescent cell burden in mice' },
+  { name: 'Exercise', cls: 'Lifestyle', targets: 'SIRT1, SIRT3', mechanism: 'Increases NAD⁺ via NAMPT upregulation; activates AMPK → SIRT1 axis; SIRT3 in muscle mito', stage: 'approved', finding: 'Aerobic exercise ↑ SIRT1 3-fold in muscle, ↑ SIRT3 in cardiac tissue' },
+  { name: 'Selisistat (EX-527)', cls: 'SIRT1 inhibitor', targets: 'SIRT1 (inhibitor)', mechanism: 'Selective SIRT1 inhibitor; occupies NAD⁺ binding pocket after nicotinamide release', stage: 'phase2', finding: 'Phase II for Huntington\'s: safe and tolerable but no efficacy signal (PADDINGTON)' },
+  { name: 'Tenovin-6', cls: 'SIRT1/2 inhibitor', targets: 'SIRT1, SIRT2 (inhibitor)', mechanism: 'Activates p53 by inhibiting SIRT1/2-mediated deacetylation; promotes apoptosis in cancer cells', stage: 'preclinical', finding: 'Effective against CML stem cells and uveal melanoma in vitro/in vivo' },
+  { name: 'NAD⁺ IV Infusion', cls: 'Direct NAD⁺', targets: 'All SIRTs', mechanism: 'Intravenous NAD⁺ bypasses GI absorption; rapid blood NAD⁺ increase', stage: 'phase1', finding: 'Popular in longevity clinics; limited rigorous clinical data; metabolized rapidly' },
+  { name: 'NAMPT Inhibitors (FK866)', cls: 'NAD⁺ synthesis inhibitor', targets: 'All SIRTs (inhibitor)', mechanism: 'Blocks rate-limiting NAD⁺ salvage enzyme NAMPT; depletes cellular NAD⁺', stage: 'phase2', finding: 'Anticancer strategy: NAD⁺ depletion kills highly proliferative tumor cells' },
+];
+
+const EXPRESSION_DATA = {
+  tissues: ['Brain','Heart','Liver','Kidney','Skeletal Muscle','Adipose','Pancreas','Lung','Spleen','Testis','Blood','Small Intestine'],
+  data: {
+    SIRT1: [8.2, 6.5, 7.8, 6.9, 5.1, 7.5, 6.2, 5.8, 5.5, 6.7, 4.2, 5.9],
+    SIRT2: [9.1, 5.8, 6.2, 5.5, 4.8, 5.1, 5.0, 5.5, 5.2, 7.8, 6.8, 4.6],
+    SIRT3: [5.5, 8.4, 7.1, 8.8, 6.2, 4.8, 5.5, 4.9, 4.1, 5.0, 3.5, 4.2],
+    SIRT4: [3.2, 4.5, 3.8, 5.2, 2.8, 2.1, 3.5, 2.5, 2.0, 3.1, 1.5, 2.8],
+    SIRT5: [4.8, 5.2, 6.5, 5.8, 5.0, 3.5, 4.2, 4.0, 3.2, 4.5, 2.8, 4.0],
+    SIRT6: [5.5, 5.8, 5.2, 5.0, 4.5, 4.8, 4.2, 5.0, 4.8, 5.5, 4.5, 4.2],
+    SIRT7: [5.0, 4.2, 5.8, 4.5, 3.8, 3.5, 3.8, 4.5, 3.5, 6.2, 3.2, 3.5]
+  }
+};
+
+const NETWORK_NODES = [
+  // Sirtuins
+  { id: 'SIRT1', x: 250, y: 200, r: 28, type: 'sirtuin', label: 'SIRT1', color: '#6A1B9A' },
+  { id: 'SIRT2', x: 450, y: 120, r: 24, type: 'sirtuin', label: 'SIRT2', color: '#2E7D32' },
+  { id: 'SIRT3', x: 650, y: 200, r: 26, type: 'sirtuin', label: 'SIRT3', color: '#C62828' },
+  { id: 'SIRT4', x: 750, y: 350, r: 20, type: 'sirtuin', label: 'SIRT4', color: '#E65100' },
+  { id: 'SIRT5', x: 650, y: 480, r: 20, type: 'sirtuin', label: 'SIRT5', color: '#00695C' },
+  { id: 'SIRT6', x: 350, y: 400, r: 26, type: 'sirtuin', label: 'SIRT6', color: '#1565C0' },
+  { id: 'SIRT7', x: 150, y: 420, r: 22, type: 'sirtuin', label: 'SIRT7', color: '#795548' },
+  // TFs
+  { id: 'p53', x: 120, y: 100, r: 18, type: 'tf', label: 'p53', color: '#1565C0' },
+  { id: 'FOXO', x: 350, y: 50, r: 18, type: 'tf', label: 'FOXO1/3', color: '#1565C0' },
+  { id: 'NFkB', x: 150, y: 300, r: 18, type: 'tf', label: 'NF-κB', color: '#1565C0' },
+  { id: 'PGC1a', x: 450, y: 280, r: 18, type: 'tf', label: 'PGC-1α', color: '#1565C0' },
+  { id: 'HIF1a', x: 500, y: 420, r: 16, type: 'tf', label: 'HIF-1α', color: '#1565C0' },
+  // Metabolites
+  { id: 'NAD', x: 450, y: 200, r: 22, type: 'metabolite', label: 'NAD⁺', color: '#FF8F00' },
+  { id: 'AMPK', x: 300, y: 130, r: 16, type: 'metabolite', label: 'AMPK', color: '#FF8F00' },
+  { id: 'mTOR', x: 550, y: 50, r: 16, type: 'metabolite', label: 'mTOR', color: '#FF8F00' },
+  { id: 'ROS', x: 780, y: 200, r: 16, type: 'metabolite', label: 'ROS', color: '#FF8F00' },
+  // Processes
+  { id: 'autophagy', x: 100, y: 200, r: 16, type: 'process', label: 'Autophagy', color: '#C62828' },
+  { id: 'dnarepair', x: 250, y: 500, r: 16, type: 'process', label: 'DNA Repair', color: '#C62828' },
+  { id: 'inflammation', x: 50, y: 380, r: 16, type: 'process', label: 'Inflammation', color: '#C62828' },
+  { id: 'oxphos', x: 780, y: 350, r: 16, type: 'process', label: 'OXPHOS', color: '#C62828' },
+  { id: 'ribosome', x: 80, y: 500, r: 16, type: 'process', label: 'Ribosome\nBiogenesis', color: '#C62828' },
+  { id: 'fatox', x: 700, y: 100, r: 16, type: 'process', label: 'β-Oxidation', color: '#C62828' },
+  // Interventions
+  { id: 'NMN', x: 550, y: 160, r: 14, type: 'intervention', label: 'NMN', color: '#00695C' },
+  { id: 'Resveratrol', x: 370, y: 200, r: 14, type: 'intervention', label: 'Resveratrol', color: '#00695C' },
+  { id: 'CR', x: 380, y: 340, r: 14, type: 'intervention', label: 'CR', color: '#00695C' },
+];
+
+const NETWORK_EDGES = [
+  // SIRT1 connections
+  { from: 'SIRT1', to: 'p53', label: 'deacetylates' },
+  { from: 'SIRT1', to: 'FOXO', label: 'activates' },
+  { from: 'SIRT1', to: 'NFkB', label: 'suppresses' },
+  { from: 'SIRT1', to: 'PGC1a', label: 'deacetylates' },
+  { from: 'SIRT1', to: 'autophagy', label: 'promotes' },
+  { from: 'SIRT1', to: 'HIF1a', label: 'deacetylates' },
+  { from: 'AMPK', to: 'SIRT1', label: 'activates' },
+  { from: 'NAD', to: 'SIRT1', label: 'required' },
+  // SIRT2
+  { from: 'SIRT2', to: 'FOXO', label: 'deacetylates' },
+  { from: 'SIRT2', to: 'p53', label: 'deacetylates' },
+  { from: 'NAD', to: 'SIRT2', label: 'required' },
+  // SIRT3
+  { from: 'SIRT3', to: 'ROS', label: 'detoxifies' },
+  { from: 'SIRT3', to: 'oxphos', label: 'promotes' },
+  { from: 'SIRT3', to: 'fatox', label: 'activates' },
+  { from: 'NAD', to: 'SIRT3', label: 'required' },
+  { from: 'PGC1a', to: 'SIRT3', label: 'induces' },
+  // SIRT4
+  { from: 'SIRT4', to: 'oxphos', label: 'modulates' },
+  { from: 'NAD', to: 'SIRT4', label: 'required' },
+  // SIRT5
+  { from: 'SIRT5', to: 'ROS', label: 'detoxifies' },
+  { from: 'NAD', to: 'SIRT5', label: 'required' },
+  // SIRT6
+  { from: 'SIRT6', to: 'dnarepair', label: 'promotes' },
+  { from: 'SIRT6', to: 'NFkB', label: 'suppresses' },
+  { from: 'SIRT6', to: 'HIF1a', label: 'suppresses' },
+  { from: 'SIRT6', to: 'inflammation', label: 'suppresses' },
+  { from: 'NAD', to: 'SIRT6', label: 'required' },
+  // SIRT7
+  { from: 'SIRT7', to: 'ribosome', label: 'activates' },
+  { from: 'NAD', to: 'SIRT7', label: 'required' },
+  // Interventions
+  { from: 'NMN', to: 'NAD', label: 'restores' },
+  { from: 'Resveratrol', to: 'SIRT1', label: 'activates' },
+  { from: 'CR', to: 'NAD', label: 'increases' },
+  { from: 'CR', to: 'AMPK', label: 'activates' },
+  // Cross-talk
+  { from: 'AMPK', to: 'mTOR', label: 'inhibits' },
+  { from: 'SIRT1', to: 'AMPK', label: 'activates' },
+  { from: 'FOXO', to: 'autophagy', label: 'induces' },
+  { from: 'NFkB', to: 'inflammation', label: 'drives' },
+];
+
+const DISEASE_DATA = [
+  { sirt: 'SIRT1', diseases: [
+    { name: 'Type 2 Diabetes', role: 'Protective', detail: 'Improves insulin sensitivity via PGC-1α and FOXO1' },
+    { name: 'Alzheimer\'s Disease', role: 'Protective', detail: 'Reduces Aβ production via α-secretase; deacetylates tau' },
+    { name: 'Cardiac disease', role: 'Protective (moderate)', detail: 'Moderate SIRT1 overexpression protects; high overexpression is harmful' },
+    { name: 'Hepatocellular carcinoma', role: 'Oncogenic', detail: 'SIRT1 overexpressed; promotes survival of cancer cells' },
+  ]},
+  { sirt: 'SIRT2', diseases: [
+    { name: 'Parkinson\'s Disease', role: 'Pathogenic', detail: 'Inhibition of SIRT2 rescues α-synuclein toxicity in models' },
+    { name: 'Glioma', role: 'Tumor suppressor', detail: 'Low SIRT2 correlates with poor prognosis' },
+  ]},
+  { sirt: 'SIRT3', diseases: [
+    { name: 'Breast Cancer', role: 'Tumor suppressor', detail: 'SIRT3 KO → spontaneous mammary tumors; loss in 40% of human BC' },
+    { name: 'Hearing Loss', role: 'Protective', detail: 'NR + SIRT3 activation prevents noise-induced hearing loss in mice' },
+    { name: 'NASH/MAFLD', role: 'Protective', detail: 'SIRT3 maintains hepatic mitochondrial function; loss → lipid accumulation' },
+  ]},
+  { sirt: 'SIRT6', diseases: [
+    { name: 'Colorectal Cancer', role: 'Tumor suppressor', detail: 'SIRT6 loss → Warburg effect + uncontrolled glycolysis in tumors' },
+    { name: 'Progeria', role: 'Protective', detail: 'SIRT6 KO mice show severe progeroid phenotype; die at ~4 weeks' },
+    { name: 'Cardiac fibrosis', role: 'Protective', detail: 'SIRT6 suppresses TGF-β signaling → reduced fibrosis' },
+  ]},
+  { sirt: 'SIRT7', diseases: [
+    { name: 'Hepatocellular carcinoma', role: 'Oncogenic', detail: 'SIRT7 overexpressed; promotes ribosome biogenesis in cancer cells' },
+    { name: 'Fatty liver disease', role: 'Pathogenic', detail: 'SIRT7 KO mice resist high-fat-diet hepatosteatosis' },
+  ]},
+];
+
+const BC_SUBTYPES = {
+  labels: ['SIRT1','SIRT2','SIRT3','SIRT4','SIRT5','SIRT6','SIRT7'],
+  luminalA: [1.2, 0.9, 1.5, 1.1, 1.0, 1.3, 0.8],
+  luminalB: [1.4, 0.7, 0.9, 0.8, 1.1, 1.0, 1.2],
+  her2: [0.8, 0.6, 0.7, 0.6, 0.9, 0.8, 1.5],
+  tnbc: [0.6, 1.3, 0.5, 0.5, 0.7, 0.6, 1.8],
+};
+
+// ============================================================
+// INITIALIZATION
+// ============================================================
+
+document.addEventListener('DOMContentLoaded', () => {
+  initTabs();
+  renderOverview();
+  renderHallmarks();
+  renderCellMap();
+  renderNetwork();
+  renderExpression();
+  renderInterventions();
+  renderCancer();
+});
+
+// ============================================================
+// TABS
+// ============================================================
+
+function initTabs() {
+  document.querySelectorAll('#main-nav button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#main-nav button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+
+      // Resize canvases on tab switch
+      if (btn.dataset.tab === 'cell') setTimeout(() => renderCellMap(), 50);
+      if (btn.dataset.tab === 'network') setTimeout(() => renderNetwork(), 50);
+    });
+  });
+}
+
+// ============================================================
+// OVERVIEW TAB
+// ============================================================
+
+function renderOverview() {
+  const container = document.getElementById('sirt-cards');
+  container.innerHTML = SIRTUINS.map(s => {
+    const locClass = s.location;
+    const locColor = s.location === 'nucleus' ? 'var(--nucleus)' : s.location === 'cytoplasm' ? 'var(--cytoplasm)' : 'var(--mito)';
+    return `
+      <div class="sirt-card" data-sirt="${s.id}" onclick="showSirtDetail('${s.id}')">
+        <div class="sirt-stripe" style="background:${s.color}"></div>
+        <div class="sirt-name" style="color:${s.color}">${s.name}</div>
+        <div class="sirt-enzyme">${s.enzyme}</div>
+        <div class="sirt-location ${locClass}">${s.locationLabel}</div>
+        <div class="sirt-function">${s.function.substring(0, 120)}…</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function showSirtDetail(id) {
+  const s = SIRTUINS.find(x => x.id === id);
+  if (!s) return;
+
+  document.querySelectorAll('.sirt-card').forEach(c => c.classList.remove('selected'));
+  document.querySelector(`.sirt-card[data-sirt="${id}"]`).classList.add('selected');
+
+  const panel = document.getElementById('sirt-detail');
+  panel.style.display = 'block';
+
+  const hallmarkColors = {
+    'Genomic instability': '#C62828',
+    'Telomere attrition': '#E65100',
+    'Epigenetic alterations': '#6A1B9A',
+    'Loss of proteostasis': '#00695C',
+    'Deregulated nutrient sensing': '#FF8F00',
+    'Mitochondrial dysfunction': '#C62828',
+    'Cellular senescence': '#1565C0',
+    'Stem cell exhaustion': '#2E7D32',
+    'Chronic inflammation': '#E65100',
+    'Altered intercellular communication': '#795548'
+  };
+
+  panel.innerHTML = `
+    <h3 style="color:${s.color}">${s.name} — ${s.gene}</h3>
+    <p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px;line-height:1.6">${s.function}</p>
+
+    <div class="detail-section">
+      <h4>Key Substrates</h4>
+      <div>${s.substrates.map(sub => `<span class="substrate-tag">${sub}</span>`).join('')}</div>
+    </div>
+
+    <div class="detail-section">
+      <h4>Cellular Processes</h4>
+      <div>${s.processes.map(p => `<span class="substrate-tag" style="background:var(--nucleus-light);border-color:#BBDEFB">${p}</span>`).join('')}</div>
+    </div>
+
+    <div class="detail-section">
+      <h4>Aging Hallmarks Regulated</h4>
+      <div>${s.hallmarks.map(h => {
+        const c = hallmarkColors[h] || '#666';
+        return `<span class="hallmark-tag" style="background:${c}12;color:${c};border:1px solid ${c}30">${h}</span>`;
+      }).join('')}</div>
+    </div>
+
+    <div class="detail-section">
+      <h4>Cancer Role</h4>
+      <p style="font-size:13px;color:var(--text-secondary);line-height:1.5">${s.cancerRole}</p>
+    </div>
+
+    <p class="source-cite">Key reference: ${s.keyRef}</p>
+  `;
+
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function renderHallmarks() {
+  const grid = document.getElementById('hallmarks-grid');
+  grid.innerHTML = HALLMARKS.map(h => `
+    <div class="hallmark-card">
+      <div class="hm-icon">${h.icon}</div>
+      <div class="hm-name">${h.name}</div>
+      <div class="hm-sirts">${h.sirts.join(' · ')}</div>
+      <div class="hm-desc">${h.desc}</div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// CELL MAP TAB
+// ============================================================
+
+function renderCellMap() {
+  const canvas = document.getElementById('cell-canvas');
+  const container = canvas.parentElement;
+  canvas.width = container.clientWidth * 2;
+  canvas.height = 500 * 2;
+  canvas.style.width = container.clientWidth + 'px';
+  canvas.style.height = '500px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(2, 2);
+  const W = container.clientWidth;
+  const H = 500;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Cell membrane
+  ctx.beginPath();
+  ctx.ellipse(W/2, H/2, W*0.44, H*0.44, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#FAFAF7';
+  ctx.fill();
+  ctx.strokeStyle = '#B0BEC5';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Label: Cytoplasm
+  ctx.font = '500 13px "Source Sans 3"';
+  ctx.fillStyle = '#78909C';
+  ctx.fillText('Cytoplasm', W*0.65, H*0.15);
+
+  // Nucleus
+  const nx = W * 0.38, ny = H * 0.45, nrx = W * 0.2, nry = H * 0.25;
+  ctx.beginPath();
+  ctx.ellipse(nx, ny, nrx, nry, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#E3F2FD50';
+  ctx.fill();
+  ctx.strokeStyle = '#1565C0';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 4]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.font = 'italic 12px "Crimson Pro"';
+  ctx.fillStyle = '#1565C0';
+  ctx.fillText('Nucleus', nx - 22, ny - nry + 20);
+
+  // Nucleolus
+  const olx = nx + nrx * 0.4, oly = ny - nry * 0.3, olr = 20;
+  ctx.beginPath();
+  ctx.arc(olx, oly, olr, 0, Math.PI * 2);
+  ctx.fillStyle = '#BBDEFB50';
+  ctx.fill();
+  ctx.strokeStyle = '#1565C0';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 3]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font = 'italic 10px "Crimson Pro"';
+  ctx.fillText('Nucleolus', olx - 22, oly + olr + 14);
+
+  // Mitochondria
+  const mitos = [
+    { x: W * 0.68, y: H * 0.4, rx: 50, ry: 22, angle: -0.3 },
+    { x: W * 0.72, y: H * 0.58, rx: 45, ry: 20, angle: 0.4 },
+    { x: W * 0.6, y: H * 0.68, rx: 40, ry: 18, angle: -0.2 },
+  ];
+
+  mitos.forEach(m => {
+    ctx.save();
+    ctx.translate(m.x, m.y);
+    ctx.rotate(m.angle);
+    // Outer membrane
+    ctx.beginPath();
+    ctx.ellipse(0, 0, m.rx, m.ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFEBEE50';
+    ctx.fill();
+    ctx.strokeStyle = '#C62828';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // Cristae
+    for (let i = -2; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * 12, -m.ry * 0.7);
+      ctx.quadraticCurveTo(i * 12 + 6, 0, i * 12, m.ry * 0.7);
+      ctx.strokeStyle = '#C6282840';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    ctx.restore();
+  });
+
+  ctx.font = 'italic 12px "Crimson Pro"';
+  ctx.fillStyle = '#C62828';
+  ctx.fillText('Mitochondria', W * 0.72, H * 0.32);
+
+  // Draw sirtuins
+  const sirtPositions = [
+    { id: 'SIRT1', x: nx - nrx * 0.3, y: ny - nry * 0.1, r: 22, color: '#6A1B9A', brief: 'Master metabolic\nsensor' },
+    { id: 'SIRT2', x: W * 0.58, y: H * 0.22, r: 20, color: '#2E7D32', brief: 'Cell cycle &\ntubulin' },
+    { id: 'SIRT3', x: W * 0.68, y: H * 0.4, r: 20, color: '#C62828', brief: 'Mito deacetylase\nSOD2/IDH2' },
+    { id: 'SIRT4', x: W * 0.72, y: H * 0.58, r: 16, color: '#E65100', brief: 'ADP-ribosyl-\ntransferase' },
+    { id: 'SIRT5', x: W * 0.6, y: H * 0.68, r: 16, color: '#00695C', brief: 'Desuccinylase\ndemalonylase' },
+    { id: 'SIRT6', x: nx + nrx * 0.2, y: ny + nry * 0.3, r: 22, color: '#1565C0', brief: 'Chromatin\nguardian' },
+    { id: 'SIRT7', x: olx, y: oly, r: 16, color: '#795548', brief: 'rDNA\ntranscription' },
+  ];
+
+  // Store for hover detection
+  canvas._sirtPositions = sirtPositions;
+
+  sirtPositions.forEach(s => {
+    // Glow
+    const grad = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 2);
+    grad.addColorStop(0, s.color + '20');
+    grad.addColorStop(1, 'transparent');
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r * 2, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Circle
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = s.color;
+    ctx.fill();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Label
+    ctx.font = 'bold 11px "Source Sans 3"';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(s.id, s.x, s.y);
+
+    // Brief label below
+    ctx.font = '10px "Source Sans 3"';
+    ctx.fillStyle = s.color;
+    const lines = s.brief.split('\n');
+    lines.forEach((line, i) => {
+      ctx.fillText(line, s.x, s.y + s.r + 12 + i * 12);
+    });
+
+    ctx.textAlign = 'start';
+    ctx.textBaseline = 'alphabetic';
+  });
+
+  // Tooltip on hover
+  const tooltip = document.getElementById('cell-tooltip');
+  canvas.onmousemove = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
+    let found = null;
+    for (const s of sirtPositions) {
+      const dx = mx - s.x;
+      const dy = my - s.y;
+      if (dx * dx + dy * dy < (s.r + 10) * (s.r + 10)) {
+        found = s;
+        break;
+      }
+    }
+
+    if (found) {
+      const sData = SIRTUINS.find(x => x.id === found.id);
+      tooltip.innerHTML = `
+        <div class="tt-title" style="color:${found.color}">${found.id}</div>
+        <div class="tt-text">${sData.locationLabel}<br>${sData.enzyme}<br><br>${sData.function.substring(0, 150)}…</div>
+      `;
+      tooltip.style.display = 'block';
+      tooltip.style.left = (e.clientX + 15) + 'px';
+      tooltip.style.top = (e.clientY - 10) + 'px';
+      canvas.style.cursor = 'pointer';
+    } else {
+      tooltip.style.display = 'none';
+      canvas.style.cursor = 'default';
+    }
+  };
+
+  canvas.onmouseleave = () => { tooltip.style.display = 'none'; };
+}
+
+// ============================================================
+// PATHWAY NETWORK TAB
+// ============================================================
+
+let selectedNode = null;
+
+function renderNetwork() {
+  const canvas = document.getElementById('network-canvas');
+  const container = canvas.parentElement;
+  const W = container.clientWidth;
+  const H = 600;
+  canvas.width = W * 2;
+  canvas.height = H * 2;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(2, 2);
+
+  // Scale node positions to canvas
+  const scaleX = W / 850;
+  const scaleY = H / 560;
+  const nodes = NETWORK_NODES.map(n => ({
+    ...n,
+    dx: n.x * scaleX,
+    dy: n.y * scaleY,
+    dr: n.r * Math.min(scaleX, scaleY)
+  }));
+
+  const nodeMap = {};
+  nodes.forEach(n => nodeMap[n.id] = n);
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Draw edges
+  NETWORK_EDGES.forEach(e => {
+    const from = nodeMap[e.from];
+    const to = nodeMap[e.to];
+    if (!from || !to) return;
+
+    const isHighlighted = selectedNode && (e.from === selectedNode || e.to === selectedNode);
+    const isDimmed = selectedNode && !isHighlighted;
+
+    ctx.beginPath();
+    ctx.moveTo(from.dx, from.dy);
+    ctx.lineTo(to.dx, to.dy);
+    ctx.strokeStyle = isDimmed ? '#E0E0E0' : (isHighlighted ? '#6A1B9A' : '#BDBDBD');
+    ctx.lineWidth = isHighlighted ? 2.5 : 1;
+    ctx.stroke();
+
+    // Edge label
+    if (!isDimmed) {
+      const mx = (from.dx + to.dx) / 2;
+      const my = (from.dy + to.dy) / 2;
+      ctx.font = '9px "Source Sans 3"';
+      ctx.fillStyle = isHighlighted ? '#6A1B9A' : '#9E9E9E';
+      ctx.textAlign = 'center';
+      ctx.fillText(e.label, mx, my - 4);
+      ctx.textAlign = 'start';
+    }
+
+    // Arrow
+    if (!isDimmed) {
+      const angle = Math.atan2(to.dy - from.dy, to.dx - from.dx);
+      const arrowDist = to.dr + 4;
+      const ax = to.dx - Math.cos(angle) * arrowDist;
+      const ay = to.dy - Math.sin(angle) * arrowDist;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(ax - Math.cos(angle - 0.3) * 8, ay - Math.sin(angle - 0.3) * 8);
+      ctx.lineTo(ax - Math.cos(angle + 0.3) * 8, ay - Math.sin(angle + 0.3) * 8);
+      ctx.closePath();
+      ctx.fillStyle = isHighlighted ? '#6A1B9A' : '#BDBDBD';
+      ctx.fill();
+    }
+  });
+
+  // Draw nodes
+  nodes.forEach(n => {
+    const isSelected = selectedNode === n.id;
+    const isConnected = selectedNode && NETWORK_EDGES.some(e =>
+      (e.from === selectedNode && e.to === n.id) || (e.to === selectedNode && e.from === n.id)
+    );
+    const isDimmed = selectedNode && !isSelected && !isConnected && selectedNode !== n.id;
+
+    // Glow for selected
+    if (isSelected) {
+      const grad = ctx.createRadialGradient(n.dx, n.dy, 0, n.dx, n.dy, n.dr * 2.5);
+      grad.addColorStop(0, n.color + '30');
+      grad.addColorStop(1, 'transparent');
+      ctx.beginPath();
+      ctx.arc(n.dx, n.dy, n.dr * 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+
+    ctx.beginPath();
+    if (n.type === 'sirtuin') {
+      ctx.arc(n.dx, n.dy, n.dr, 0, Math.PI * 2);
+    } else if (n.type === 'intervention') {
+      // Diamond
+      ctx.moveTo(n.dx, n.dy - n.dr);
+      ctx.lineTo(n.dx + n.dr, n.dy);
+      ctx.lineTo(n.dx, n.dy + n.dr);
+      ctx.lineTo(n.dx - n.dr, n.dy);
+      ctx.closePath();
+    } else {
+      // Rounded rect
+      const s = n.dr;
+      ctx.moveTo(n.dx - s, n.dy - s * 0.7);
+      ctx.arcTo(n.dx + s, n.dy - s * 0.7, n.dx + s, n.dy + s * 0.7, 4);
+      ctx.arcTo(n.dx + s, n.dy + s * 0.7, n.dx - s, n.dy + s * 0.7, 4);
+      ctx.arcTo(n.dx - s, n.dy + s * 0.7, n.dx - s, n.dy - s * 0.7, 4);
+      ctx.arcTo(n.dx - s, n.dy - s * 0.7, n.dx + s, n.dy - s * 0.7, 4);
+    }
+
+    ctx.fillStyle = isDimmed ? '#F5F5F5' : (n.type === 'sirtuin' ? n.color : n.color + '20');
+    ctx.fill();
+    ctx.strokeStyle = isDimmed ? '#E0E0E0' : n.color;
+    ctx.lineWidth = isSelected ? 3 : 1.5;
+    ctx.stroke();
+
+    // Label
+    ctx.font = n.type === 'sirtuin' ? 'bold 11px "Source Sans 3"' : '10px "Source Sans 3"';
+    ctx.fillStyle = isDimmed ? '#BDBDBD' : (n.type === 'sirtuin' ? '#FFF' : n.color);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const labelLines = n.label.split('\n');
+    labelLines.forEach((line, i) => {
+      ctx.fillText(line, n.dx, n.dy + (i - (labelLines.length - 1) / 2) * 11);
+    });
+    ctx.textAlign = 'start';
+    ctx.textBaseline = 'alphabetic';
+  });
+
+  // Click handler
+  canvas.onclick = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
+    let found = null;
+    for (const n of nodes) {
+      const dx = mx - n.dx;
+      const dy = my - n.dy;
+      if (dx * dx + dy * dy < (n.dr + 8) * (n.dr + 8)) {
+        found = n.id;
+        break;
+      }
+    }
+
+    selectedNode = (found === selectedNode) ? null : found;
+    renderNetwork();
+  };
+
+  // Tooltip
+  const tooltip = document.getElementById('net-tooltip');
+  canvas.onmousemove = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
+    let found = null;
+    for (const n of nodes) {
+      const dx = mx - n.dx;
+      const dy = my - n.dy;
+      if (dx * dx + dy * dy < (n.dr + 8) * (n.dr + 8)) {
+        found = n;
+        break;
+      }
+    }
+
+    if (found) {
+      const sData = SIRTUINS.find(x => x.id === found.id);
+      let text = '';
+      if (sData) {
+        text = `${sData.enzyme}<br>${sData.locationLabel}<br>Substrates: ${sData.substrates.length}`;
+      } else {
+        const conns = NETWORK_EDGES.filter(e => e.from === found.id || e.to === found.id);
+        text = `${found.type}<br>Connections: ${conns.length}`;
+      }
+      tooltip.innerHTML = `<div class="tt-title" style="color:${found.color}">${found.label}</div><div class="tt-text">${text}</div>`;
+      tooltip.style.display = 'block';
+      tooltip.style.left = (e.clientX + 15) + 'px';
+      tooltip.style.top = (e.clientY - 10) + 'px';
+      canvas.style.cursor = 'pointer';
+    } else {
+      tooltip.style.display = 'none';
+      canvas.style.cursor = 'grab';
+    }
+  };
+
+  canvas.onmouseleave = () => { tooltip.style.display = 'none'; };
+}
+
+// ============================================================
+// EXPRESSION ATLAS TAB
+// ============================================================
+
+function renderExpression() {
+  renderHeatmap();
+  renderCompartmentChart();
+  renderAgeExpressionChart();
+  renderNADPathway();
+}
+
+function renderHeatmap() {
+  const container = document.getElementById('heatmap-container');
+  const { tissues, data } = EXPRESSION_DATA;
+  const sirts = Object.keys(data);
+
+  // Find min/max for color scale
+  let allVals = [];
+  sirts.forEach(s => allVals.push(...data[s]));
+  const minV = Math.min(...allVals);
+  const maxV = Math.max(...allVals);
+
+  function getColor(val) {
+    const t = (val - minV) / (maxV - minV);
+    if (t < 0.25) return `rgb(${255}, ${255}, ${Math.round(255 - t * 4 * 100)})`;
+    if (t < 0.5) return `rgb(${255}, ${Math.round(255 - (t - 0.25) * 4 * 60)}, ${Math.round(155 - (t - 0.25) * 4 * 80)})`;
+    if (t < 0.75) return `rgb(${Math.round(255 - (t - 0.5) * 4 * 50)}, ${Math.round(195 - (t - 0.5) * 4 * 80)}, ${Math.round(75 - (t - 0.5) * 4 * 40)})`;
+    return `rgb(${Math.round(205 - (t - 0.75) * 4 * 70)}, ${Math.round(115 - (t - 0.75) * 4 * 80)}, ${Math.round(35)})`;
+  }
+
+  let html = '<table class="heatmap-table"><thead><tr><th>Tissue</th>';
+  sirts.forEach(s => html += `<th>${s}</th>`);
+  html += '</tr></thead><tbody>';
+
+  tissues.forEach((tissue, ti) => {
+    html += `<tr><td>${tissue}</td>`;
+    sirts.forEach(s => {
+      const val = data[s][ti];
+      const color = getColor(val);
+      html += `<td><span class="heatmap-cell" style="background:${color}">${val.toFixed(1)}</span></td>`;
+    });
+    html += '</tr>';
+  });
+
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+function renderCompartmentChart() {
+  const ctx = document.getElementById('chart-compartment').getContext('2d');
+  const nuclearSirts = ['SIRT1', 'SIRT6', 'SIRT7'];
+  const cytoSirts = ['SIRT2'];
+  const mitoSirts = ['SIRT3', 'SIRT4', 'SIRT5'];
+
+  function avgExpression(sirts) {
+    return EXPRESSION_DATA.tissues.map((_, ti) => {
+      return sirts.reduce((sum, s) => sum + EXPRESSION_DATA.data[s][ti], 0) / sirts.length;
+    });
+  }
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: EXPRESSION_DATA.tissues,
+      datasets: [
+        { label: 'Nuclear (SIRT1,6,7)', data: avgExpression(nuclearSirts), backgroundColor: '#1565C040', borderColor: '#1565C0', borderWidth: 1 },
+        { label: 'Cytoplasmic (SIRT2)', data: avgExpression(cytoSirts), backgroundColor: '#2E7D3240', borderColor: '#2E7D32', borderWidth: 1 },
+        { label: 'Mitochondrial (SIRT3,4,5)', data: avgExpression(mitoSirts), backgroundColor: '#C6282840', borderColor: '#C62828', borderWidth: 1 },
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { family: 'Source Sans 3', size: 11 }, padding: 16 } }
+      },
+      scales: {
+        x: { ticks: { font: { family: 'Source Sans 3', size: 10 }, maxRotation: 45 }, grid: { display: false } },
+        y: { title: { display: true, text: 'Relative mRNA (nTPM)', font: { family: 'Source Sans 3', size: 11 } }, grid: { color: '#F0F0F0' } }
+      }
+    }
+  });
+}
+
+function renderAgeExpressionChart() {
+  const ctx = document.getElementById('chart-age-expression').getContext('2d');
+  const ages = ['20-29', '30-39', '40-49', '50-59', '60-69', '70-79', '80+'];
+
+  // Simulated age-expression trends based on literature
+  const trends = {
+    SIRT1: [1.0, 0.95, 0.88, 0.80, 0.72, 0.62, 0.52],
+    SIRT3: [1.0, 0.97, 0.90, 0.82, 0.70, 0.58, 0.48],
+    SIRT6: [1.0, 0.98, 0.94, 0.88, 0.80, 0.72, 0.65],
+    'NAD⁺ level': [1.0, 0.92, 0.82, 0.70, 0.58, 0.45, 0.35],
+  };
+
+  const colors = { SIRT1: '#6A1B9A', SIRT3: '#C62828', SIRT6: '#1565C0', 'NAD⁺ level': '#FF8F00' };
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ages,
+      datasets: Object.keys(trends).map(k => ({
+        label: k,
+        data: trends[k],
+        borderColor: colors[k],
+        backgroundColor: colors[k] + '10',
+        borderWidth: 2,
+        tension: 0.4,
+        fill: k === 'NAD⁺ level',
+        pointRadius: 3,
+        borderDash: k === 'NAD⁺ level' ? [5, 3] : [],
+      }))
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { family: 'Source Sans 3', size: 11 }, padding: 16 } }
+      },
+      scales: {
+        x: { title: { display: true, text: 'Age Decade', font: { family: 'Source Sans 3', size: 11 } }, grid: { display: false } },
+        y: { title: { display: true, text: 'Relative Level (normalized)', font: { family: 'Source Sans 3', size: 11 } }, min: 0, max: 1.1, grid: { color: '#F0F0F0' } }
+      }
+    }
+  });
+}
+
+function renderNADPathway() {
+  const container = document.getElementById('nad-pathway');
+  container.innerHTML = `
+    <div class="nad-flow">
+      <div class="nad-node" style="border-color:var(--teal)">
+        <div class="nad-mol">Tryptophan</div>
+        <div class="nad-desc">De novo synthesis</div>
+      </div>
+      <div class="nad-arrow">→</div>
+      <div class="nad-node" style="border-color:var(--orange)">
+        <div class="nad-mol">QA</div>
+        <div class="nad-desc">Quinolinic acid</div>
+      </div>
+      <div class="nad-arrow">→</div>
+      <div class="nad-node" style="border-color:var(--nad);border-width:3px">
+        <div class="nad-mol" style="font-size:18px;color:var(--nad)">NAD⁺</div>
+        <div class="nad-desc">~0.4 mM intracellular</div>
+      </div>
+      <div class="nad-arrow">→</div>
+      <div class="nad-node" style="border-color:var(--accent)">
+        <div class="nad-mol">NAM</div>
+        <div class="nad-desc">Nicotinamide</div>
+      </div>
+      <div class="nad-arrow">→</div>
+      <div class="nad-node" style="border-color:var(--mito)">
+        <div class="nad-mol">NMN</div>
+        <div class="nad-desc">via NAMPT ★</div>
+      </div>
+      <div class="nad-arrow">↩ to NAD⁺</div>
+    </div>
+    <div class="nad-flow" style="margin-top:8px">
+      <div class="nad-node" style="border-color:var(--cytoplasm)">
+        <div class="nad-mol">NR</div>
+        <div class="nad-desc">Nicotinamide Riboside</div>
+      </div>
+      <div class="nad-arrow">→</div>
+      <div class="nad-node" style="border-color:var(--mito)">
+        <div class="nad-mol">NMN</div>
+        <div class="nad-desc">via NRK1/2</div>
+      </div>
+      <div class="nad-arrow">→</div>
+      <div class="nad-node" style="border-color:var(--nad);border-width:3px">
+        <div class="nad-mol" style="color:var(--nad)">NAD⁺</div>
+        <div class="nad-desc">Salvage pathway</div>
+      </div>
+      <div class="nad-arrow" style="font-size:14px">⇌ SIRT1-7 consume</div>
+      <div class="nad-node" style="border-color:var(--accent)">
+        <div class="nad-mol">O-AADPr</div>
+        <div class="nad-desc">+ NAM (product)</div>
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:12px">★ NAMPT is the rate-limiting enzyme in the NAD⁺ salvage pathway and declines with age</p>
+  `;
+}
+
+// ============================================================
+// INTERVENTIONS TAB
+// ============================================================
+
+function renderInterventions() {
+  const tbody = document.getElementById('intervention-tbody');
+  tbody.innerHTML = INTERVENTIONS.map(int => `
+    <tr>
+      <td><strong>${int.name}</strong></td>
+      <td>${int.cls}</td>
+      <td><span class="substrate-tag">${int.targets}</span></td>
+      <td>${int.mechanism}</td>
+      <td><span class="phase-badge ${int.stage}">${int.stage === 'preclinical' ? 'Preclinical' : int.stage === 'phase1' ? 'Phase I' : int.stage === 'phase2' ? 'Phase II' : int.stage === 'phase3' ? 'Phase III' : int.stage === 'approved' ? 'Established' : int.stage === 'supplement' ? 'Supplement' : int.stage}</span></td>
+      <td style="font-size:12px;color:var(--text-secondary)">${int.finding}</td>
+    </tr>
+  `).join('');
+
+  renderNADDeclineChart();
+  renderEfficacyRadar();
+}
+
+function renderNADDeclineChart() {
+  const ctx = document.getElementById('chart-nad-decline').getContext('2d');
+  const ages = [20, 30, 40, 50, 60, 70, 80, 90];
+  const nadLevels = [100, 92, 80, 65, 50, 38, 28, 22];
+  const withNMN = [null, null, null, null, 50, 62, 55, 48];
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ages.map(a => a + ' yr'),
+      datasets: [
+        {
+          label: 'NAD⁺ (natural decline)',
+          data: nadLevels,
+          borderColor: '#C62828',
+          backgroundColor: '#C6282815',
+          borderWidth: 2.5,
+          fill: true,
+          tension: 0.4,
+          pointRadius: 4,
+        },
+        {
+          label: 'NAD⁺ + NMN supplementation',
+          data: withNMN,
+          borderColor: '#2E7D32',
+          borderWidth: 2,
+          borderDash: [6, 3],
+          tension: 0.4,
+          pointRadius: 4,
+          pointStyle: 'triangle',
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { family: 'Source Sans 3', size: 11 } } },
+        tooltip: { callbacks: { label: (item) => `${item.dataset.label}: ${item.parsed.y}% of youthful levels` } }
+      },
+      scales: {
+        x: { title: { display: true, text: 'Age', font: { family: 'Source Sans 3', size: 11 } }, grid: { display: false } },
+        y: { title: { display: true, text: '% of peak NAD⁺ levels', font: { family: 'Source Sans 3', size: 11 } }, min: 0, max: 110, grid: { color: '#F0F0F0' } }
+      }
+    }
+  });
+}
+
+function renderEfficacyRadar() {
+  const ctx = document.getElementById('chart-efficacy').getContext('2d');
+
+  new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: ['NAD⁺ Boost', 'SIRT1 Activation', 'Lifespan Extension', 'Clinical Evidence', 'Safety Profile', 'Accessibility'],
+      datasets: [
+        {
+          label: 'NMN',
+          data: [9, 7, 6, 5, 8, 7],
+          borderColor: '#6A1B9A',
+          backgroundColor: '#6A1B9A15',
+          borderWidth: 2,
+        },
+        {
+          label: 'NR (Niagen)',
+          data: [8, 6, 5, 6, 9, 8],
+          borderColor: '#1565C0',
+          backgroundColor: '#1565C015',
+          borderWidth: 2,
+        },
+        {
+          label: 'Resveratrol',
+          data: [3, 8, 7, 4, 7, 9],
+          borderColor: '#C62828',
+          backgroundColor: '#C6282815',
+          borderWidth: 2,
+        },
+        {
+          label: 'Caloric Restriction',
+          data: [7, 8, 9, 7, 6, 4],
+          borderColor: '#2E7D32',
+          backgroundColor: '#2E7D3215',
+          borderWidth: 2,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { family: 'Source Sans 3', size: 11 } } }
+      },
+      scales: {
+        r: {
+          beginAtZero: true, max: 10,
+          ticks: { stepSize: 2, font: { size: 10 } },
+          pointLabels: { font: { family: 'Source Sans 3', size: 11 } },
+          grid: { color: '#E0E0E0' }
+        }
+      }
+    }
+  });
+}
+
+// ============================================================
+// CANCER & DISEASE TAB
+// ============================================================
+
+function renderCancer() {
+  renderCancerRolesChart();
+  renderDiseaseList();
+  renderBCSubtypesChart();
+}
+
+function renderCancerRolesChart() {
+  const ctx = document.getElementById('chart-cancer-roles').getContext('2d');
+  // Tumor suppressor vs oncogene scores (literature-derived)
+  const sirts = ['SIRT1','SIRT2','SIRT3','SIRT4','SIRT5','SIRT6','SIRT7'];
+  const suppressor = [5, 7, 9, 8, 4, 10, 2];
+  const oncogene = [6, 2, 1, 1, 5, 1, 8];
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: sirts,
+      datasets: [
+        {
+          label: 'Tumor Suppressor Evidence',
+          data: suppressor,
+          backgroundColor: '#1565C050',
+          borderColor: '#1565C0',
+          borderWidth: 1,
+        },
+        {
+          label: 'Oncogenic Evidence',
+          data: oncogene,
+          backgroundColor: '#C6282850',
+          borderColor: '#C62828',
+          borderWidth: 1,
+        }
+      ]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { family: 'Source Sans 3', size: 11 } } },
+        tooltip: { callbacks: { label: (item) => `${item.dataset.label}: ${item.parsed.x}/10` } }
+      },
+      scales: {
+        x: { max: 12, title: { display: true, text: 'Evidence Score', font: { family: 'Source Sans 3', size: 11 } }, grid: { color: '#F0F0F0' } },
+        y: { grid: { display: false }, ticks: { font: { family: 'JetBrains Mono', size: 12 } } }
+      }
+    }
+  });
+}
+
+function renderDiseaseList() {
+  const container = document.getElementById('disease-list');
+  container.innerHTML = DISEASE_DATA.map(d => {
+    const sData = SIRTUINS.find(s => s.id === d.sirt);
+    return `
+      <div style="margin-bottom:16px">
+        <div style="font-family:var(--serif);font-size:15px;font-weight:600;color:${sData.color};margin-bottom:6px">${d.sirt}</div>
+        ${d.diseases.map(dis => `
+          <div style="display:flex;gap:8px;margin-bottom:4px;font-size:13px">
+            <span style="font-weight:600;min-width:160px">${dis.name}</span>
+            <span class="substrate-tag" style="font-size:10px;${dis.role === 'Protective' || dis.role === 'Tumor suppressor' ? 'background:#E8F5E9;color:#2E7D32' : 'background:#FFEBEE;color:#C62828'}">${dis.role}</span>
+            <span style="color:var(--text-muted)">${dis.detail}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderBCSubtypesChart() {
+  const ctx = document.getElementById('chart-bc-subtypes').getContext('2d');
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: BC_SUBTYPES.labels,
+      datasets: [
+        { label: 'Luminal A', data: BC_SUBTYPES.luminalA, backgroundColor: '#1565C060', borderColor: '#1565C0', borderWidth: 1 },
+        { label: 'Luminal B', data: BC_SUBTYPES.luminalB, backgroundColor: '#2E7D3260', borderColor: '#2E7D32', borderWidth: 1 },
+        { label: 'HER2+', data: BC_SUBTYPES.her2, backgroundColor: '#6A1B9A60', borderColor: '#6A1B9A', borderWidth: 1 },
+        { label: 'TNBC (Basal)', data: BC_SUBTYPES.tnbc, backgroundColor: '#C6282860', borderColor: '#C62828', borderWidth: 1 },
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { family: 'Source Sans 3', size: 11 } } },
+        tooltip: { callbacks: { label: (item) => `${item.dataset.label}: ${item.parsed.y.toFixed(2)}× expression ratio` } }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { family: 'JetBrains Mono', size: 12 } } },
+        y: {
+          title: { display: true, text: 'Expression Ratio (vs. normal tissue)', font: { family: 'Source Sans 3', size: 11 } },
+          grid: { color: '#F0F0F0' },
+          min: 0,
+        }
+      }
+    }
+  });
+}
+
+// Window resize
+window.addEventListener('resize', () => {
+  const activeTab = document.querySelector('#main-nav button.active')?.dataset.tab;
+  if (activeTab === 'cell') renderCellMap();
+  if (activeTab === 'network') renderNetwork();
+});
+</script>
+</body>
+</html>
